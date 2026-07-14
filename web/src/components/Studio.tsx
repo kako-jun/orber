@@ -19,6 +19,7 @@ import { t, lang } from '../lib/strings';
 // （単体テスト用。t() は引数 DI で渡す）。
 // #253: にじみレベル型 + 4 preset 導出ヘルパも workerLogic.ts に集約（単体テスト用）。
 import { formatRunBatchError, bleedDerivedParams, softnessToBleedLevel } from '../lib/workerLogic';
+import { setIsGenerating } from '../lib/generationState';
 
 type Aspect = 'portrait' | 'landscape';
 type Phase = 'idle' | 'decoding' | 'generating' | 'animating' | 'done' | 'error';
@@ -1204,6 +1205,10 @@ export default function Studio() {
     'disabled:cursor-not-allowed';
   const isRunning = () =>
     phase() === 'decoding' || phase() === 'generating' || phase() === 'animating';
+  // #271: PWA 更新 reload の defer 判定用に、生成中かどうかを module-level の
+  // 共有 signal (generationState.ts) へ反映する。PwaUpdateOverlay.tsx はこれだけ
+  // を見て「今 reload していいか」を決める。
+  createEffect(() => setIsGenerating(isRunning()));
 
   return (
     <section class="space-y-4" data-lang={lang()}>
