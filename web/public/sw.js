@@ -20,6 +20,14 @@
 // 既知の制約: クリーン状態 + 即オフラインで再訪した場合、`/_astro/*` (wasm/JS)
 // が cache に乗っていないため真っ黒画面になる。最初の online 訪問が完走すれば
 // 以後はオフラインで安定する。
+//
+// orber#271: 新版 SW の有効化タイミングは `install` 時の無条件 `self.skipWaiting()`
+// ではなく、クライアント側からの `{ type: 'SKIP_WAITING' }` postMessage で制御する。
+// orber はブラウザ内 wasm/WebCodecs で動画/画像生成を行うため、生成中に SW が
+// 無条件で `clients.claim()` してしまうと、生成完了前にページが不安定なタイミングで
+// reload される事故につながる (mypace 方式に統一)。クライアント側
+// (`web/src/components/PwaUpdateOverlay.tsx`) が「生成中でない」ことを確認してから
+// このメッセージを送るので、install 時点では新 SW を `waiting` 状態のまま留める。
 
 const CACHE_NAME = 'orber-__BUILD_DATE__';
 
@@ -40,7 +48,16 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => cache.addAll(PRECACHE_URLS))
   );
-  self.skipWaiting();
+  // orber#271: ここでの無条件 skipWaiting() は撤去。新 SW はクライアントから
+  // SKIP_WAITING メッセージが届くまで `waiting` 状態に留まる (下の message ハンドラ)。
+});
+
+// orber#271: PwaUpdateOverlay.tsx が「更新あり・生成中でない」と判定した後に
+// 送ってくる postMessage を受けて、初めてこの SW を skipWaiting() する。
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
 });
 
 self.addEventListener('activate', (event) => {
