@@ -32,7 +32,8 @@ const COOLDOWN_MS = 10000; // 10s — mypace と同値。reload ループ防止�
 const PRE_RELOAD_DELAY_MS = 1500; // mypace と同値 — overlay 表示を一拍おいてから進める
 const FALLBACK_RELOAD_MS = 2000; // mypace と同値 — controllerchange が来ない場合の保険
 
-function shouldSkipUpdate(): boolean {
+// テスト容易性のための最小限の変更として export する (orber#271 QA)。
+export function shouldSkipUpdate(): boolean {
   try {
     const last = sessionStorage.getItem(SW_UPDATE_KEY);
     if (!last) return false;
