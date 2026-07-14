@@ -10,6 +10,9 @@
 // すると生成が失敗・消失する。`generationState.ts` の共有 signal
 // `isGenerating()` を見て、生成中は overlay も reload も出さずに待機し、生成が
 // 完了 (isGenerating() が false に落ちる) した瞬間に続きのフローへ進む。
+// この判定は一度きりではなく、実際に SKIP_WAITING を送る直前 (1.5 秒の
+// pre-delay 明け) でも再チェックする — pre-delay の待機中に新しい生成が
+// 始まった場合に reload を強行しないため。
 //
 // SW 本体側の対応: `web/public/sw.js` は #271 で `install` 時の無条件
 // `self.skipWaiting()` を撤去し、`{ type: 'SKIP_WAITING' }` message を待つ
@@ -57,10 +60,22 @@ export default function PwaUpdateOverlay() {
 
   function triggerReload(worker: ServiceWorker) {
     if (consumed) return;
-    consumed = true;
     setVisible(true);
 
     setTimeout(() => {
+      // review 指摘: ここまでの 1.5 秒待機中にユーザーが新しい生成を開始して
+      // いる可能性がある。#271 の最重要条件（生成中は絶対に reload しない）を
+      // 破らないよう、実際に SKIP_WAITING を送る直前で isGenerating() を
+      // 再チェックする。生成中なら今回は待避し、`consumed` は立てない・
+      // overlay も隠す (pendingWorker は保持したままなので、下の createEffect
+      // が isGenerating() の変化を追い続け、生成完了時に triggerReload が
+      // 自然に再実行される)。
+      if (isGenerating()) {
+        setVisible(false);
+        return;
+      }
+
+      consumed = true;
       let reloaded = false;
       navigator.serviceWorker.addEventListener(
         'controllerchange',
@@ -99,19 +114,31 @@ export default function PwaUpdateOverlay() {
     navigator.serviceWorker
       .register('/sw.js', { scope: '/' })
       .then((registration) => {
-        // 訪問前にすでに新 SW が waiting していたケースも拾う。
-        if (registration.waiting && navigator.serviceWorker.controller) {
-          setPendingWorker(registration.waiting);
-        }
-
-        const onUpdateFound = () => {
-          const installing = registration.installing;
-          if (!installing) return;
+        const watchInstallingWorker = (installing: ServiceWorker) => {
           installing.addEventListener('statechange', () => {
             if (installing.state === 'installed' && navigator.serviceWorker.controller) {
               setPendingWorker(installing);
             }
           });
+        };
+
+        // 訪問前にすでに新 SW が waiting していたケースも拾う。
+        if (registration.waiting && navigator.serviceWorker.controller) {
+          setPendingWorker(registration.waiting);
+        }
+
+        // review 指摘: mount 時点で新 SW が既に installing 中のことがある
+        // (デプロイ直後の再訪問等で、この島の updatefound リスナーが装着される
+        // 前に updatefound が発火済みのケース)。これを取りこぼさないよう、
+        // mount 時点でも registration.installing を直接確認して監視を始める。
+        if (registration.installing) {
+          watchInstallingWorker(registration.installing);
+        }
+
+        const onUpdateFound = () => {
+          const installing = registration.installing;
+          if (!installing) return;
+          watchInstallingWorker(installing);
         };
         registration.addEventListener('updatefound', onUpdateFound);
         onCleanup(() => {
