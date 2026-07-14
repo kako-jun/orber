@@ -216,6 +216,12 @@ export const STRINGS = {
   },
   installBtn: { ja: 'インストール', en: 'Install' },
   installDismiss: { ja: '閉じる', en: 'Dismiss' },
+  // #271: PWA 更新検知 overlay (PwaUpdateOverlay.tsx)。mypace 方式に統一した
+  // 自動 reload フロー中、新 SW への切替を待っている間だけ表示する。
+  pwaUpdateRestarting: {
+    ja: '新しいバージョンがあります。再起動します...',
+    en: 'New version available. Restarting...',
+  },
 } as const;
 
 export function detectLang(): Lang {

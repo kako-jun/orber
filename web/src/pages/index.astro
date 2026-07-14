@@ -5,6 +5,7 @@ import Subtitle from '../components/Subtitle';
 import LangToggle from '../components/LangToggle';
 import Footer from '../components/Footer';
 import PwaInstallPrompt from '../components/PwaInstallPrompt';
+import PwaUpdateOverlay from '../components/PwaUpdateOverlay';
 ---
 <Base title="orber">
   <LangToggle client:only="solid-js" />
@@ -18,4 +19,8 @@ import PwaInstallPrompt from '../components/PwaInstallPrompt';
       client:load で早めに hydrate する。普段は不可視で、browser がインストール
       可能と判定したときだけ画面下のトーストとして visible になる。 */}
   <PwaInstallPrompt client:only="solid-js" />
+  {/* #271: PWA 更新検知 → overlay → 自動 reload。他の island と同じ
+      client:only="solid-js" で hydrate する。普段は不可視で、SW 更新を
+      検知したときだけ overlay として visible になる。 */}
+  <PwaUpdateOverlay client:only="solid-js" />
 </Base>

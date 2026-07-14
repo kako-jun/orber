@@ -450,7 +450,8 @@ PwaInstallPrompt」の薄い構成で、`@vite-pwa/astro` 等の追加依存は�
 - それ以外は **network-first**。レスポンス ok なら `event.waitUntil()` 経由で SW lifetime に縛って `cache.put`、オフライン時はキャッシュ → 503 フォールバック
 - **navigation fallback**: `request.mode === 'navigate'` でキャッシュ miss + オフラインなら、precache した `/` を返してアプリシェルで起動できるようにする (PWA shell 戦略)
 - `blob:` / `data:` URL は intercept しない (生成結果の DL を SW が握り潰さないため)
-- `install` で `skipWaiting()`、`activate` で旧 `CACHE_NAME` を全削除してから `clients.claim()` — 新版デプロイ後 1 ロードで切り替わる
+- `activate` で旧 `CACHE_NAME` を全削除してから `clients.claim()`
+- **#271 で `install` の無条件 `skipWaiting()` は撤去した**。新 SW はクライアントから `{ type: 'SKIP_WAITING' }` postMessage が届くまで `waiting` 状態に留まる (`message` イベントリスナーで受信)。orber はブラウザ内 wasm/WebCodecs で動画/画像生成を行うため、生成中に無条件で `clients.claim()` されると reload タイミングを制御できず生成が失敗・消失する事故につながるため (詳細は「更新検知 → 自動 reload」節)
 
 ### 登録 (`web/src/layouts/Base.astro`)
 
@@ -464,6 +465,17 @@ PwaInstallPrompt」の薄い構成で、`@vite-pwa/astro` 等の追加依存は�
 - `appinstalled` でトーストを閉じる
 - 配色は Footer の glass button と同じ token (`glassBg` / `glassBorder` / `focusRing`)
 - `index.astro` で `client:load` (browser の install 可能判定がいつ来ても捕まえられるように)
+
+### 更新検知 → overlay → 自動 reload (`web/src/components/PwaUpdateOverlay.tsx`、#271)
+
+mypace (`apps/web/src/main.tsx` の `registerSW` 呼び出し) と同じ UX パターンを、手書き SW 向けに素の Service Worker API で再現する。`web/src/lib/generationState.ts` の共有 signal `isGenerating()` を仲介に、`Studio.tsx` の生成状態 (`phase` が `decoding` / `generating` / `animating` のいずれか) を別 Solid island から参照できるようにしている。
+
+- Solid アイランド。`onMount` で `navigator.serviceWorker.register('/sw.js', { scope: '/' })` を呼ぶ (Base.astro の早期 inline register とは別に、同じスコープへの冪等な呼び出しとして `ServiceWorkerRegistration` を取得するためのもの)
+- `registration.addEventListener('updatefound', ...)` → 新 worker の `statechange` を監視し、`installed` かつ `navigator.serviceWorker.controller` が既に存在する (= 初回インストールでなく更新) 場合にだけ「更新あり」と判定する
+- **最重要**: 更新ありと判定しても `isGenerating()` が `true` の間は overlay も reload も出さない。生成完了で `isGenerating()` が `false` に落ちた瞬間、Solid の `createEffect` が再評価されて続きのフローへ進む (ポーリング不要)
+- 続きのフロー (mypace と同値のタイミング): overlay 表示 (`pwaUpdateRestarting` 文言) → 1.5s 待ち → `controllerchange` リスナー登録 + `worker.postMessage({ type: 'SKIP_WAITING' })` (SW 側の `message` ハンドラが `self.skipWaiting()` する) → `controllerchange` を受けて `window.location.reload()` → 2s 以内に `controllerchange` が来なければ fallback reload
+- reload 直前に `sessionStorage` (`orber-sw-update-time`) へタイムスタンプを書き込み、10s の cooldown を持たせて reload ループを防止する
+- 文字列は `pwaUpdateRestarting` (ja: 「新しいバージョンがあります。再起動します...」/ en: "New version available. Restarting...")
 
 ### キャッシュ対象の境界
 
@@ -483,6 +495,7 @@ PwaInstallPrompt」の薄い構成で、`@vite-pwa/astro` 等の追加依存は�
 - standalone install が現実に使える (manifest + SW + install prompt)
 - 再訪時の起動が安定する (上記「オフライン体験の前提」の条件下で)
 - update 時は `__BUILD_DATE__` で `CACHE_NAME` が変わり、`activate` の旧キャッシュ削除で新版に切り替わる
+- **#271**: 起動中ページは SW 更新検知時に overlay → 自動 reload する。動画/画像生成中は defer し、生成完了後に reload する
 - 方針が `DESIGN.md §15` と `CLAUDE.md` に残る
 
 ## 16. AffiliateGrid 横展開パターン (#152)
