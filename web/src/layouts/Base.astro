@@ -14,8 +14,24 @@ const OG_IMAGE = `${SITE_URL}/og-image.png`;
 const OG_IMAGE_ALT =
   'orber — abstract bokeh orbs on dark background, with title and tagline';
 const TWITTER_HANDLE = '@kako_jun_42';
-const { title = 'orber', description = SITE_DESCRIPTION } = Astro.props;
+const { title = 'orber — abstract orb mood renderer', description = SITE_DESCRIPTION } = Astro.props;
 const canonicalUrl = new URL(Astro.url.pathname, SITE_URL).toString();
+const seoJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'orber',
+  url: canonicalUrl,
+  description,
+  applicationCategory: 'MultimediaApplication',
+  operatingSystem: 'Web',
+  inLanguage: ['en', 'ja'],
+  image: OG_IMAGE,
+  offers: {
+    '@type': 'Offer',
+    price: '0',
+    priceCurrency: 'USD',
+  },
+};
 ---
 <!doctype html>
 <html lang="en">
@@ -73,6 +89,7 @@ const canonicalUrl = new URL(Astro.url.pathname, SITE_URL).toString();
     <meta name="twitter:image" content={OG_IMAGE} />
     <meta name="twitter:image:alt" content={OG_IMAGE_ALT} />
     <meta name="twitter:creator" content={TWITTER_HANDLE} />
+    <script type="application/ld+json" set:html={JSON.stringify(seoJsonLd)} />
 
 
     <!--
