@@ -1,13 +1,23 @@
 # orber
 
+[![CI](https://github.com/kako-jun/orber/actions/workflows/ci.yml/badge.svg)](https://github.com/kako-jun/orber/actions/workflows/ci.yml)
+[![Crates.io](https://img.shields.io/crates/v/orber.svg)](https://crates.io/crates/orber)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 <p>
   <a href="https://nostalgic.llll-ll.com"><img src="https://api.nostalgic.llll-ll.com/visit?action=increment&id=github-20b16cd9&format=image&theme=github" alt="Visitors" align="middle"></a>
   <a href="https://nostalgic.llll-ll.com/yokoso"><img src="https://api.nostalgic.llll-ll.com/yokoso?action=get&id=github-20b16cd9&format=image" alt="Welcome" align="middle"></a>
 </p>
 
+<p>
+  <a href="https://idle-agent-hub.llll-ll.com/"><img src="https://idle-agent-hub.llll-ll.com/badge/navy.webp" width="160" alt="Spare tokens? (idle-agent-hub)"></a>
+</p>
+
 Turn a photo into abstract **orb mood** output — colorful, blurry light spheres drifting slowly. Useful as video backgrounds, streaming wait screens, social story backgrounds, wallpapers, or just to obfuscate a personal photo into a vibe.
 
 > **Status:** prototype. PNG output and vertical-format video (`mp4` via libx264, `webm` via libvpx-vp9) are implemented end-to-end. Vector / CSS outputs are still placeholders.
+
+Web GUI: <https://orber.llll-ll.com/>
 
 ## Concept
 
@@ -26,6 +36,23 @@ Input image (still only)
 | **Raster**   | PNG / WebP                   | MP4 / WebM (vertical 9:16)     |
 | **Style**    | CSS gradient                 | CSS gradient + `@keyframes`    |
 | **Vector**   | SVG                          | —                              |
+
+## Installation
+
+```bash
+cargo install orber
+```
+
+Or download a prebuilt binary from GitHub Releases once `v0.1.0+` tags are published.
+
+## Build
+
+```bash
+cargo build
+cargo test
+cargo clippy -- -D warnings
+cargo fmt --check
+```
 
 ## Usage
 
@@ -228,23 +255,6 @@ Tailwind). The visual language and component conventions are documented in
 [`DESIGN.md`](./DESIGN.md). UI text is auto-localized: Japanese for `ja-*`
 browsers, English everywhere else, with no language picker.
 
-## Build
-
-```bash
-cargo build
-cargo test
-cargo clippy -- -D warnings
-cargo fmt --check
-```
-
-## Installation
-
-```bash
-cargo install orber
-```
-
-Or download a prebuilt binary from GitHub Releases once `v0.1.0+` tags are published.
-
 ## Release
 
 `orber` is prepared as a Rust CLI crate with:
@@ -254,6 +264,26 @@ Or download a prebuilt binary from GitHub Releases once `v0.1.0+` tags are publi
 
 The first public crate/release target is `v0.1.0`.
 
+## Documentation
+
+- [Overview](docs/overview.md)
+- [Roadmap](docs/roadmap.md)
+- [Design system](DESIGN.md)
+- [Web GUI](web/README.md)
+
+## Contributing
+
+Issues and pull requests are welcome. Contributions are under the MIT License.
+
+## Author
+
+kako-jun
+
+- <https://llll-ll.com>
+- <https://github.com/kako-jun>
+
 ## License
 
-MIT
+MIT License. See [LICENSE](LICENSE).
+
+Third-party materials (code, fonts, images, data) remain under their own licenses.
