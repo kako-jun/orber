@@ -27,7 +27,7 @@ import AffiliateGrid from './AffiliateGrid';
 
 // #128 / #148: Nostalgic Counter ID。
 // `https://api.nostalgic.llll-ll.com/visit?action=create` POST で発行済み。
-// URL: https://orber.llll-ll.com、token は kako-jun 統一値 (`ekumetoteroesu`)。
+// URL: https://orber.llll-ll.com
 const NOSTALGIC_COUNTER_ID = 'orber-11532f39';
 
 // placeholder の間は Counter 部分を非表示にする。embed.js が "Counter not found"
