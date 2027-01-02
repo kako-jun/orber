@@ -1,8 +1,6 @@
 # orber
 
-[![CI](https://github.com/kako-jun/orber/actions/workflows/ci.yml/badge.svg)](https://github.com/kako-jun/orber/actions/workflows/ci.yml)
-[![Crates.io](https://img.shields.io/crates/v/orber.svg)](https://crates.io/crates/orber)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![CI](https://github.com/kako-jun/orber/actions/workflows/ci.yml/badge.svg)](https://github.com/kako-jun/orber/actions/workflows/ci.yml) [![Crates.io](https://img.shields.io/crates/v/orber.svg)](https://crates.io/crates/orber) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 <p>
   <a href="https://nostalgic.llll-ll.com"><img src="https://api.nostalgic.llll-ll.com/visit?action=increment&id=github-20b16cd9&format=image&theme=github" alt="Visitors" align="middle"></a>
